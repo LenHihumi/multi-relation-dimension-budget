@@ -8,6 +8,8 @@
 # suites that hold expected values live with the manuscript, not here.
 set -eu
 cd "$(dirname "$0")"
+# Keep the tree unchanged after a rebuild: no __pycache__ directories.
+export PYTHONDONTWRITEBYTECODE=1
 
 python3 scripts/make_tables.py
 python3 scripts/arms_by_branch.py    # per branch, plus the bootstrap intervals; reads the

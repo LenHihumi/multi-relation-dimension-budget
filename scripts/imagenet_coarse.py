@@ -47,7 +47,7 @@ DEFAULT_DEPTH = 6      # 74 groups: animal(398) / device(127) / container(99) / 
 
 def load_groups(path=None):
     """The saved index -> group list, so every consumer uses one mapping."""
-    path = path or os.path.join(os.environ.get('SB_DIAG', SB_ROOT + '/projects/ImageSearchAgent/outputs/diag'),
+    path = path or os.path.join(os.environ.get('SB_DIAG', SB_ROOT + '/projects/DimensionBudget/outputs/diag'),
                                 'imagenet_coarse.json')
     return json.load(open(path))['groups']
 

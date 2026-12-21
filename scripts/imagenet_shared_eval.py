@@ -21,8 +21,8 @@ from sb_paths import SB_ROOT, SB_OUT, SB_CACHE, SB_MODELS, REPO  # paths resolve
 HERE = os.path.dirname(os.path.abspath(__file__))
 PY = sys.executable
 ROOT = SB_ROOT
-DIAG = os.path.join(ROOT, 'projects/ImageSearchAgent/scripts/diag')
-DUMP = os.path.join(ROOT, 'projects/ImageSearchAgent/outputs/diag/spectral_budget')
+DIAG = os.path.join(ROOT, 'projects/DimensionBudget/scripts/diag')
+DUMP = os.path.join(ROOT, 'projects/DimensionBudget/outputs/diag/spectral_budget')
 CACHE = os.path.join(ROOT, '.cache/sb')
 
 
@@ -52,7 +52,7 @@ def main():
         run([PY, os.path.join(DIAG, 'merge_emb.py'), '--out', a.src,
              '--parts'] + list(a.merge_parts))
 
-    out_budget = os.path.join(ROOT, 'projects/ImageSearchAgent/outputs/diag',
+    out_budget = os.path.join(ROOT, 'projects/DimensionBudget/outputs/diag',
                               'imagenet_budget__%s.json' % a.tag)
     run([PY, os.path.join(DIAG, 'imagenet_prep.py'), '--src', a.src, '--dump', DUMP,
          '--cache', CACHE, '--ds', 'imagenet', '--queries', str(a.queries)])
@@ -67,7 +67,7 @@ def main():
     r_cat = int(b['relations']['cat']['r_star'])
     print('measured budgets: r_inst=%d  r_cat=%d' % (r_item, r_cat))
 
-    out_shared = os.path.join(ROOT, 'projects/ImageSearchAgent/outputs/diag',
+    out_shared = os.path.join(ROOT, 'projects/DimensionBudget/outputs/diag',
                               'shared_index__clip_vitl14__%s.json' % a.tag)
     run([PY, os.path.join(DIAG, 'shared_index.py'), '--enc', 'clip_vitl14', '--ds', 'imagenet',
          '--n', str(a.n), '--q', str(a.queries), '--r-item', str(r_item), '--r-cat', str(r_cat),

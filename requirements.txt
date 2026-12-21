@@ -12,4 +12,8 @@ numpy==2.2.6
 
 # 3) Not required for verification. Only scripts/sb_wrapup.py --mode figures
 #    needs matplotlib.
-# matplotlib>=3.7
+# matplotlib==3.11.2
+#   Pinned: the figure canvas comes from bbox_inches='tight', whose rounding
+#   changed between matplotlib releases, so an unpinned version can move the
+#   raster by a few pixels.  The numbers behind every figure are in
+#   tables/FIG2_response_law.json, which is byte-stable on any version.
