@@ -1,5 +1,7 @@
 # Multi-relation dimension budget: measurements and code
 
+**PVLDB EA&B artifact preview.** See [the benchmark code, synthetic demo, and reproducibility coverage](pvldb-eab/README.md). The materials below document the historical ICDE artifact.
+
 One PCA basis, several ways of defining relevance, one question: how many leading
 coordinates does each relation need before its retrieval quality falls below a
 stated tolerance, and when is a second graph worth its bytes?

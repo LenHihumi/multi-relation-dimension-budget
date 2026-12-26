@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>DimensionBudget · Index choices</title>
+<style>
+:root{color-scheme:light;--ink:#172c37;--soft:#506775;--line:#d6e0e3;--accent:#00695f;--pale:#e4f3ef;--paper:#fff;--bg:#f3f6f7;--miss:#993e1d;--fixed:#285197;--prefix:#00776d;--split:#ac5118;--ghost:#aab8bf}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Segoe UI",system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+header,main,footer{max-width:1430px;margin:auto;padding:0 clamp(14px,3vw,46px)}
+header, .flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-top:18px;padding-bottom:13px}
+header div{display:flex;align-items:center;gap:11px;letter-spacing:.02em}
+header svg{width:28px;height:28px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,2.4vw,33px);line-height:1.3;letter-spacing:-.02em;font-weight:650}
+h2{font-size:17px;font-weight:650}
+p,.small,footer{color:var(--soft)}
+.small,footer{font-size:13px}
+button,select,input{color:inherit;background:var(--paper);border:1px solid #bacbd1;border-radius:7px;font:inherit;padding:7px 10px;min-width:0}
+button,select{cursor:pointer}
+button{font-weight:550;line-height:1.4}
+button:hover:not(:disabled),button[aria-pressed=true]{color:var(--accent);border-color:var(--accent);background:var(--pale)}
+button.primary{color:#fff;background:var(--accent);border-color:var(--accent)}
+button:disabled{opacity:.58;cursor:default}
+:focus-visible{outline:3px solid #659ddd;outline-offset:2px}
+input:invalid{border-color:var(--miss);background:#fff2eb}
+label input,label select{width:100%;display:block;margin-top:5px}
+input[type=checkbox]{width:17px;height:17px;vertical-align:middle;accent-color:var(--accent);margin:0;cursor:pointer}
+input::placeholder{color:#72848d}
+label{font-size:13px;font-weight:550}
+label input,label select{font-size:14px;font-weight:400}
+#subtitle{margin-top:5px;max-width:1080px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:19px 21px}
+#context{margin:19px 0 14px}
+#source{margin:0 0 15px;display:flex;gap:7px;flex-wrap:wrap}
+#context.example{border-color:#c98442}
+#context.example #scope{color:#793b14}
+#selectors{display:grid;grid-template-columns:1.3fr .8fr 1.2fr .66fr;gap:15px;margin-bottom:12px}
+#scope{border-top:1px solid var(--line);padding-top:11px}
+#scope:first-child,#selectors[hidden]+#scope{border:0;padding:0}
+.grid{display:grid;grid-template-columns:minmax(285px,27%) minmax(0,1fr);gap:14px;align-items:stretch}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:11px}
+#budget{display:block;margin:9px 0 12px}
+#limits .small{margin:6px 0 13px}
+#clear,#lang,#quant button{font-size:13px}
+#alert,.bad{color:var(--miss)}
+#summary{font-size:18px;font-weight:650;letter-spacing:-.01em}
+#summary strong{font-size:24px;color:var(--accent)}
+#explain{margin:2px 0 12px}
+#chart{width:100%;height:254px;display:block;overflow:visible}
+#chart text{font-size:12px;fill:var(--soft)}
+#chart [data-id]{cursor:pointer}
+#chart [data-id]:hover{stroke:var(--ink);stroke-width:2px}
+#chart .on{stroke:var(--ink);stroke-width:2px}
+.legend,.actions{display:flex;align-items:center;gap:8px 15px;flex-wrap:wrap}
+.legend span{display:inline-flex;align-items:center;gap:5px;font-size:13px}
+.legend b{font-size:19px;line-height:1}
+.fixed{color:var(--fixed)}.prefix{color:var(--prefix)}.split{color:var(--split)}
+#inspect{min-height:58px;border-top:1px solid var(--line);padding-top:10px;margin-top:11px;overflow-wrap:anywhere}
+#inspect b{color:var(--ink)}
+#quant{display:flex;gap:5px}
+#results{margin-top:14px;padding-bottom:8px}
+#results .flex{margin-bottom:10px}
+#results .small{margin:7px 0 11px}
+.actions label{display:flex;align-items:center;gap:7px}
+.actions button{font-size:13px}
+.scroll{overflow-x:auto;margin:0 -11px}
+table{border-collapse:collapse;width:100%;text-align:right;white-space:nowrap;font-size:13px;line-height:1.55}
+th,td{padding:10px 9px;border-bottom:1px solid var(--line)}
+th{background:var(--bg);color:var(--soft);font-weight:600}
+th button{background:transparent;border:0;font-size:13px;padding:3px 1px}
+tr:last-child td{border:0}
+tbody tr:hover,tr.selected{background:#edf7f5}
+.left{text-align:left}
+td button{border:0;background:transparent;padding:3px 0;font-weight:650}
+td small{display:block;color:var(--soft)}
+td.reason{white-space:normal;min-width:92px;max-width:270px}
+td.missed{color:var(--miss);background:#fff5ee}
+.good{color:var(--accent)}
+#empty{padding:24px 0}
+footer{margin-top:14px;padding-bottom:22px}
+footer p{margin:6px 0}
+[hidden]{display:none!important}
+@media(max-width:980px){
+#selectors{grid-template-columns:1fr 1fr}
+.grid{grid-template-columns:1fr}
+#fields{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+#budget{margin-top:0}
+}
+@media(max-width:610px){
+header{padding-top:11px;padding-bottom:13px}
+.panel{padding:14px}
+#context{margin-top:14px}
+#selectors{grid-template-columns:1fr 1fr;gap:9px}
+#selectors label:first-child,#selectors label:nth-child(3){grid-column:1/-1}
+#selectors label:nth-child(3){grid-row:2}
+#fields{display:block}
+label select,label input{font-size:16px;padding:8px 7px}
+button{min-height:39px}
+#chart{height:225px}
+#summary{font-size:16px}
+#summary strong{font-size:21px}
+#inspect{min-height:85px}
+}
+</style>
+</head>
+<body>
+<header>
+<div><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#00695f"/><path d="M7 9H25 M7 16H19 M7 23H13" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/></svg><strong>DimensionBudget</strong></div>
+<button id="lang" type="button"></button>
+</header>
+<main>
+<h1 id="title"></h1>
+<p id="subtitle"></p>
+<section class="panel" id="context">
+<div id="source" hidden>
+<button id="catalog"></button><button id="example"></button>
+</div>
+<div id="selectors">
+<label><span id="cellName"></span><select id="cell"></select></label>
+<label><span id="familyName"></span><select id="family"></select></label>
+<label><span id="shareName"></span><select id="share"></select></label>
+<label><span id="buildName"></span><select id="build"></select></label>
+</div>
+<p id="scope" class="small"></p>
+</section>
+<div class="grid">
+<section id="limits" class="panel">
+<div class="flex"><h2 id="limitsTitle"></h2><button id="clear" type="button"></button></div>
+<p id="limitsHelp" class="small"></p>
+<div id="fields">
+<div class="twocol" id="relative"></div>
+<div class="twocol" id="absolute"></div>
+<label id="budget"><span id="budgetName"></span><input type="number" step="0.000001" min="0" max="9007199254" id="bytes"></label>
+<div class="twocol" id="latency"></div>
+</div>
+<p id="alert" role="alert"></p>
+<p class="small" id="qualityNote"></p>
+</section>
+<section class="panel" id="view">
+<div class="flex"><div id="summary" aria-live="polite"></div>
+<div id="quant" role="group" aria-label="Latency percentile"><button id="p50" type="button">p50</button><button id="p95" type="button">p95</button></div></div>
+<p class="small" id="explain"></p>
+<div id="legend" class="legend"></div>
+<svg id="chart" role="img"></svg>
+<div id="inspect" class="small"></div>
+</section>
+</div>
+<section class="panel" id="results">
+<div class="flex"><h2 id="listTitle"></h2>
+<div class="actions">
+<label><input id="only" type="checkbox"><span id="onlyText"></span></label>
+<button id="csv" type="button"></button>
+<button id="save" class="primary" type="button"></button>
+</div></div>
+<p id="guide" class="small"></p>
+<div class="scroll"><table><thead id="columns"></thead><tbody id="body"></tbody></table></div>
+<p id="empty" hidden></p>
+</section>
+</main>
+<footer><p id="notes"></p><p id="details"></p></footer>
+<script>
+'use strict';
+const state=/*MEASUREMENTS*/;
+
+const $=id=>document.getElementById(id);
+const set=(id,value)=>{$(id).textContent=value;};
+const bilingual=(en,zh)=>language==='zh'?zh:en;
+let language=state.lang, page=state.menus[0], axis='p50_us', sortKey='layout', sign=1;
+const archive=state.menus.length>1, test=page.phase==='test', choose=!!page.trial&&!test;
+let valid=true, bounds={...state.bounds}, items=[], active=null;
+const checked=new Set(), quality=['ret0','ret1','ann0','ann1'], metrics=[...quality,'bytes','p50_us','p95_us'];
+const names={clip_vitl14__inshop:'In-shop · CLIP',clip_vitl14__instre:'INSTRE · CLIP',
+ dinov3_vitl16__instre:'INSTRE · DINOv3',siglip2_so400m__instre:'INSTRE · SigLIP2',
+ zap_clip:'Zappos · CLIP',zap_gist:'Zappos · GIST'};
+const keys=()=>page.cell?.startsWith('zap')?bilingual(['Brand','Type'],['品牌','鞋型']):
+ page.cell?bilingual([page.cell.endsWith('inshop')?'Product':'Object','Category'],
+ [page.cell.endsWith('inshop')?'商品':'物体','类别']):bilingual(['Key 0','Key 1'],['任务 0','任务 1']);
+const layout=(name)=>({fixed:bilingual('Fixed','固定宽度'),prefix:bilingual('Prefix','单索引前缀'),split:bilingual('Split','双索引')})[name];
+const shape={fixed:'●',prefix:'◆',split:'■'};
+const fmt=(x,n=2)=>x.toLocaleString('en-US',{minimumFractionDigits:n,maximumFractionDigits:n});
+const pct=x=>fmt(x*100,2)+'%';
+const mb=x=>fmt(x/1e6,3);
+const labels=()=>({ret0:keys()[0]+bilingual(' retained','保留率'),ret1:keys()[1]+bilingual(' retained','保留率'),
+ ann0:keys()[0]+' mAP',ann1:keys()[1]+' mAP',bytes:bilingual('Storage','存储'),p50_us:'p50',p95_us:'p95'});
+const heading=(k)=>({layout:bilingual('Layout','布局'),widths:bilingual('Widths','宽度'),efforts:bilingual('Efforts','搜索量'),
+ bytes:'MB',p50_us:'p50 µs',p95_us:'p95 µs',status:bilingual('Limits','筛选结果')})[k]||labels()[k];
+const markup=(el,html)=>{el.innerHTML=html;};
+const retrospective=()=>page.phase==='retrospective';
+const batch=()=>retrospective()?state.examples:state.menus;
+const unique=(k)=>[...new Set(batch().map(m=>m[k]))];
+function choices(key, show){
+ const el=$(key);el.replaceChildren();
+ for(const v of unique(key)) el.add(new Option(show(v),v));
+ el.value=page[key];el.disabled=el.length===1;
+}
+function inputs(){
+ for(const [id,ks] of [['relative',quality.slice(0,2)],['absolute',quality.slice(2)],['latency',metrics.slice(-2)]]){
+   for(const k of ks){
+     const wrap=document.createElement('label'), name=document.createElement('span'), input=document.createElement('input');
+     name.id=k+'Name';input.type='number';input.id=k;input.min='0';input.step='any';
+     if(k.startsWith('ret'))input.max='100';else if(k.startsWith('ann'))input.max='1';
+     wrap.append(name,input);$(id).append(wrap);
+   }
+ }
+ for(const k of metrics){
+   const field=$(k);field.disabled=test;
+   const v=state.bounds[k];
+   if(v!=null)field.value=k==='bytes'?v/1e6:k.startsWith('ret')?Number((100*v).toPrecision(15)):v;
+   field.addEventListener('input',refresh);
+ }
+}
+function wording(){
+ const t=bilingual, [a,b]=keys();
+ document.documentElement.lang=language==='zh'?'zh-CN':'en';
+ document.title=t('DimensionBudget · Index choices','DimensionBudget · 索引方案比较');
+ set('lang',t('中文','English'));
+ set('title',retrospective()?t('Revisit Table 10','回看论文表 10'):test?t('Held-out check','用留出的查询验收'):t('Compare index layouts','按需求比较索引方案'));
+ set('subtitle',test?t('Selections and limits were frozen before this check. Every selected layout is shown.','验收前已固定方案和要求。这里保留每个已选方案的结果。'):
+ t('Set separate requirements for each task. Compare the cost of every measured option that fits.','分别设置两项任务的要求，比较满足条件的方案各自要付出多少存储和时间。'));
+ if(retrospective())set('subtitle',t('Only the three reported layouts per gallery are included. Changing limits here illustrates past results.','每个图库只看表中的三种布局。在这里调整条件是为了理解已经测得的结果。'));
+ $('selectors').hidden=!archive;$('source').hidden=!state.examples.length;
+ $('context').classList.toggle('example',retrospective());
+ set('catalog',t('Tuning catalog','调参数据'));set('example',t('Table 10 · Retrospective','表 10 · 事后示例'));
+ $('catalog').setAttribute('aria-pressed',String(!retrospective()));
+ $('example').setAttribute('aria-pressed',String(retrospective()));
+ if(archive){
+   set('cellName',t('Gallery and encoder','图库与特征'));set('familyName',t('Index family','索引类型'));
+   set('shareName',t('Request mix','请求占比'));set('buildName',t('Build','第几次构建'));
+   choices('cell',v=>names[v]);choices('family',v=>v==='ivf'?'IVF-Flat':'HNSW');
+   choices('share',v=>a+' '+v+'% · '+b+' '+(100-v)+'%');
+   choices('build',v=>(v+1)+' / '+unique('build').length);
+ }
+ const family=page.family==='ivf'?'IVF-Flat':'HNSW';
+ const phase=retrospective()?t('Retrospective test results','事后查看验收数据'):test?t('Held-out','验收数据'):t('Tuning only','仅调参数据');
+ const sample=fmt(page.queries,0)+t(' queries × ',' 条查询 × ')+page.rounds+t(' rounds',' 轮');
+ const fixed=retrospective()?t('Each build is shown separately. The paper reports median category mAP across builds. These test results cannot validate a choice made here.','每次构建单独显示。论文表中类别 mAP 取三次构建的中位数。这里选出的方案需要另用新查询验收。'):page.original_targets?t('Only options timed under the original screen are available','只含原实验筛选后计时的方案')+
+ ' ('+page.original_targets.map(pct).join(' / ')+', '+mb(page.original_cap)+' MB). '+
+ t('Looser limits cannot recover unmeasured layouts.','放宽要求不会补出未测的方案。'):t('Explicit grid.','按指定网格测量。');
+ set('scope',[phase,family,a+' '+page.share+'% · '+b+' '+(100-page.share)+'%',sample].join('  ·  ')+'   |   '+fixed);
+ if(retrospective()&&page.cell==='clip_vitl14__inshop')set('scope',$('scope').textContent+' '+t('Try 70 MB, then compare category mAP floors of 0.67 and 0.68.','可试填 70 MB，再把类别 mAP 下限分别设为 0.67 和 0.68。'));
+ set('limitsTitle',test?t('Frozen limits','验收条件'):t('Your requirements','你的要求'));
+ set('limitsHelp',test?t('These limits are read-only.','验收条件已锁定。'):t('Leave any limit blank to omit it.','只填你关心的条件，留空就不限制。'));
+ $('clear').hidden=test;set('clear',t('Clear limits','清空条件'));
+ for(const k of metrics){
+   const label=k==='bytes'?'budgetName':k+'Name';
+   const unit=k==='bytes'?' (MB)':k.startsWith('ret')?' (%)':k.startsWith('p')?' (µs)':'';
+   set(label,labels()[k]+(quality.includes(k)?' ≥':' ≤')+unit);
+   $(k).placeholder=t('Any','不限');
+ }
+ set('qualityNote',t('Retention uses the lower of exact and ANN mAP@10, divided by full-width exact mAP@10. The absolute floors apply to ANN alone.','保留率取精确检索与近似检索中较低的 mAP@10，除以全维精确检索得分。绝对分数下限只检查近似检索。'));
+ const kinds=page.native?['fixed','prefix','split']:['fixed','split'];
+ markup($('legend'),kinds.map(k=>'<span><b class="'+k+'">'+shape[k]+'</b>'+layout(k)+'</span>').join('')+
+ '<span><b style="color:var(--ghost)">○</b>'+t('Outside limits','不满足条件')+'</span>');
+ set('listTitle',t('Measured configurations','实测配置'));
+ set('onlyText',t('Show matches only','只看符合条件的方案'));$('only').parentElement.hidden=test;
+ set('csv',t('Export all rows','导出全部数据'));
+ $('save').hidden=!choose;
+ const order=t('The two numbers in each pair correspond to ','每对数字依次对应')+a+' / '+b+
+ t('. Select a layout name for exact scores and margins. Click a heading to sort.','。点布局名查看精确得分和余量，点列名排序。');
+ set('guide',order+(choose?t(' Tick rows to freeze your selection for a separate check.',' 勾选后可导出选择，用于单独验收。'):''));
+ const effort=page.family==='ivf'?'nprobe':'efSearch';
+ set('notes',t('Fixed always scores one stored width. Prefix scores a shorter normalized prefix on one wide index. Split stores both widths separately. Search effort is ',
+ '固定宽度始终使用同一长度。单索引前缀在一个长索引上使用两种评分长度，短向量重新归一化。双索引分别存储两种长度。搜索量为 ')+effort+(language==='zh'?'。':'.'));
+ set('details',t('1 MB = 1,000,000 bytes. p50 is the median. p95 is the 95th percentile. Each time is the median of round percentiles over mixed requests on the measured host. All checks use unrounded values.',
+ '1 MB 为 1,000,000 字节。p50 是中位耗时，p95 是第 95 百分位耗时。每轮对混合请求求分位数，再对各轮取中位数。延迟只包含实验机器上的检索。筛选使用未舍入的数值。'));
+}
+function readBounds(){
+ if(test){valid=true;return;}
+ const next={};valid=true;
+ for(const k of metrics){
+   const field=$(k);
+   if(!field.validity.valid){valid=false;break;}
+   if(field.value==='')continue;
+   const n=field.valueAsNumber;
+   const value=k==='bytes'?Math.round(n*1e6):k.startsWith('ret')?n/100:n;
+   if(!Number.isFinite(value)||value<0||value>Number.MAX_SAFE_INTEGER){valid=false;break;}
+   next[k]=value;
+ }
+ bounds=next;
+}
+function margin(r,k){return quality.includes(k)?r[k]-bounds[k]:bounds[k]-r[k];}
+function showMargin(k,v){
+ const amount=Math.abs(v),scale=k.startsWith('ret')?100:1;
+ const unit=k==='bytes'?' B':k.startsWith('p')?' µs':k.startsWith('ret')?bilingual(' pp',' 个百分点'):'';
+ const text=Number((amount*scale).toPrecision(5));
+ return (v>0?'+':v<0?'−':'')+(k==='bytes'?fmt(amount,0):text)+unit;
+}
+function describe(){
+ const t=bilingual, target=$('inspect');
+ if(!active){set('inspect',t('Select a point or a layout name to inspect its scores, costs and margins.','点选图中的点或下表的布局名，查看该方案的得分、成本和余量。'));return;}
+ const r=active.row;
+ const first='<b>'+layout(r.layout)+' · '+r.width0+' / '+r.width1+'</b>   '+t('Effort ','搜索量 ')+r.effort0+' / '+r.effort1+'   ·   '+fmt(r.bytes,0)+' B   ·   p50 '+r.p50_us+' µs   ·   p95 '+r.p95_us+' µs';
+ const second=keys().map((key,j)=>key+' '+['full','exact','ann'].map(k=>fmt(r[k+j],5)).join(' / ')).join('  ·  ');
+ const slack=Object.keys(bounds).map(k=>'<span class="'+(margin(r,k)<0?'bad':'good')+'">'+labels()[k]+' '+showMargin(k,margin(r,k))+'</span>').join('  ·  ');
+ markup(target,first+'<br>'+t('Full / exact / ANN   ','全维 / 精确 / 近似   ')+second+(slack?'<br>'+t('Margins   ','余量   ')+slack:''));
+}
+
+function chart(){
+ const plot=$('chart'),width=plot.clientWidth,height=plot.clientHeight;
+ $('p50').setAttribute('aria-pressed',String(axis==='p50_us'));
+ $('p95').setAttribute('aria-pressed',String(axis==='p95_us'));
+ const ylab=heading(axis);
+ plot.setAttribute('aria-label',bilingual('Index size versus ','存储量与延迟 ')+ylab);
+ if(!items.length){plot.replaceChildren();return;}
+ const xs=items.map(d=>d.row.bytes/1e6),ys=items.map(d=>d.row[axis]);
+ function span(a){
+   const lo=Math.min(...a),hi=Math.max(...a),pad=(hi-lo)*.08||hi*.08;
+   return [Math.max(0,lo-pad),hi+pad];
+ }
+ const [x0,x1]=span(xs),[y0,y1]=span(ys);
+ const left=52,bottom=height-36,w=width-left-19,h=bottom-27;
+ const x=v=>left+w*(v-x0)/(x1-x0),y=v=>bottom-h*(v-y0)/(y1-y0);
+ const ticks=(range,n)=>Array.from({length:n+1},(_,i)=>range[0]+i*(range[1]-range[0])/n);
+ const label=(v,size)=>fmt(v,Math.min(6,Math.max(0,Math.ceil(-Math.log10(size/8)))));
+ let svg='<text x="0" y="16">'+ylab+'</text>';
+ for(const value of ticks([y0,y1],4)){
+   svg+='<path stroke="var(--line)" d="M'+left+' '+y(value)+'h'+w+'"/><text x="'+(left-8)+'" y="'+(y(value)+4)+'" text-anchor="end">'+label(value,y1-y0)+'</text>';
+ }
+ for(const value of ticks([x0,x1],width<380?2:width<610?4:6)){
+   svg+='<text x="'+x(value)+'" y="'+(bottom+17)+'" text-anchor="middle">'+label(value,x1-x0)+'</text>';
+ }
+ svg+='<text x="'+(left+w/2)+'" y="'+(height-1)+'" text-anchor="middle">'+labels().bytes+' (MB)</text>';
+ for(const [key,lo,hi] of [['bytes',x0,x1],[axis,y0,y1]]){
+   const v=key==='bytes'?bounds[key]/1e6:bounds[key];
+   if(v>=lo&&v<=hi)svg+='<path stroke="var(--miss)" stroke-dasharray="4,3" d="'+(key==='bytes'?'M'+x(v)+' 27v'+h:'M'+left+' '+y(v)+'h'+w)+'"/>';
+ }
+ const dots=items.filter(d=>d.ok||!$('only').checked).sort((a,b)=>Number(a.ok)-Number(b.ok)||Number(a===active)-Number(b===active));
+ for(const d of dots){
+   const r=d.row,c=d.ok?'var(--'+r.layout+')':'var(--ghost)',s=d===active?7:5;
+   let mark=r.layout==='fixed'?'<circle r="'+s+'"/>':r.layout==='split'?'<rect x="'+(-s)+'" y="'+(-s)+'" width="'+2*s+'" height="'+2*s+'"/>':'<path d="M0 -'+(s+1)+'L'+(s+1)+' 0L0 '+(s+1)+'L-'+(s+1)+' 0Z"/>';
+   const title=layout(r.layout)+' '+r.width0+'/'+r.width1+' · '+mb(r.bytes)+' MB · '+ylab+' '+r[axis];
+   svg+='<g data-id="'+r.id+'" transform="translate('+x(r.bytes/1e6)+' '+y(r[axis])+')" fill="'+(d.ok?c:'var(--paper)')+'" fill-opacity=".85" stroke="'+c+'" class="'+(d===active?'on':'')+'"><title>'+title+'</title>'+mark+'</g>';
+ }
+ markup(plot,svg);
+}
+function inspect(id){
+ active=items.find(d=>d.row.id===id)||null;
+ for(const tr of $('body').rows)tr.classList.toggle('selected',tr.dataset.id===id);
+ chart();describe();
+}
+function count(){
+ $('save').disabled=!valid||!checked.size;
+ set('save',bilingual('Export selection','导出选择')+' ('+checked.size+')');
+}
+function table(){
+ const t=bilingual,cols=['layout','widths','efforts','bytes','ret0','ret1','ann0','ann1','p50_us','p95_us','status'];
+ const read=(d,k)=>k==='widths'?[d.row.width0,d.row.width1]:k==='efforts'?[d.row.effort0,d.row.effort1]:k==='status'?[+d.ok]:[d.row[k]];
+ const list=items.filter(d=>d.ok||!$('only').checked);
+ list.sort((a,b)=>{
+   const x=read(a,sortKey),y=read(b,sortKey);
+   for(let i=0;i<x.length;i++)if(x[i]!==y[i])return (x[i]<y[i]?-1:1)*sign;
+   return 0;
+ });
+ markup($('columns'),'<tr>'+(choose?'<th>'+t('Pick','选择')+'</th>':'')+cols.map(k=>'<th class="'+(k==='layout'||k==='status'?'left':'')+'" aria-sort="'+(sortKey!==k?'none':sign>0?'ascending':'descending')+'"><button data-sort="'+k+'">'+heading(k)+(sortKey===k?(sign>0?' ↑':' ↓'):'')+'</button></th>').join('')+'</tr>');
+ const html=list.map(d=>{
+   const r=d.row, pick=choose?'<td><input type="checkbox" data-pick="'+r.id+'" aria-label="'+r.id+'" '+(d.ok?'':'disabled ')+(checked.has(r.id)?'checked':'')+'></td>':'';
+   const names=labels();
+   function metric(k){
+     const v=r[k], miss=d.missed.includes(k), text=k==='bytes'?mb(v):k.startsWith('ret')?pct(v):k.startsWith('ann')?fmt(v,4):fmt(v,3);
+     const raw=k==='bytes'?v+' B':v;
+     return '<td title="'+raw+'" class="'+(miss?'missed':'')+'">'+text+'</td>';
+   }
+   const reason=!Object.keys(bounds).length?t('No limits','未设条件'):d.ok?'<span class="good">'+t('Meets','符合')+'</span>':d.missed.map(k=>'<span class="bad">'+names[k]+' '+showMargin(k,margin(r,k))+'</span>').join('<br>');
+   return '<tr data-id="'+r.id+'" class="'+(d===active?'selected':'')+'">'+pick+'<td class="left"><button data-id="'+r.id+'" class="'+r.layout+'" title="'+r.id+'">'+shape[r.layout]+' '+layout(r.layout)+'</button></td><td>'+r.width0+' / '+r.width1+'</td><td>'+r.effort0+' / '+r.effort1+'</td>'+['bytes',...quality,'p50_us','p95_us'].map(metric).join('')+'<td class="left reason">'+reason+'</td></tr>';
+ }).join('');
+ markup($('body'),html);
+ $('empty').hidden=list.length>0;
+ set('empty',!valid?t('Correct the highlighted limit.','请修正标出的条件。'):!items.length?t('No configuration was timed for this case.','这个场景没有已计时的配置。'):t('No matches. Uncheck the filter to inspect shortfalls.','没有符合条件的配置。取消勾选可查看各项差距。'));
+}
+function refresh(){
+ const t=bilingual, prev=active?.row.id;
+ readBounds();
+ set('alert',valid?'':t('Use nonnegative limits, 0–100% for retention and 0–1 for mAP. Use at most six decimals for MB.','请输入非负数。保留率范围 0–100%，mAP 范围 0–1。MB 最多保留六位小数。'));
+ items=valid?page.rows.map(row=>{
+   const missed=metrics.filter(k=>k in bounds&&margin(row,k)<0);
+   return {row,missed,ok:missed.length===0};
+ }):[];
+ const good=items.filter(d=>d.ok);
+ for(const id of checked)if(!good.some(d=>d.row.id===id))checked.delete(id);
+ active=items.find(d=>d.row.id===prev&&(d.ok||!$('only').checked))||null;
+ $('csv').disabled=!valid||!items.length;
+ const any=Object.keys(bounds).length>0;
+ markup($('summary'),!valid?t('Invalid limit','条件有误'):!any?'<strong>'+items.length+'</strong>'+t(' measured options',' 个实测方案'):
+ '<strong>'+good.length+' / '+items.length+'</strong>'+t(' meet all limits',' 个方案符合全部条件'));
+ const issue=metrics.map(k=>[k,items.filter(d=>d.missed.includes(k)).length]).filter(([k,n])=>n>0);
+ const reason=issue.length?t('Misses by limit, allowing overlap  ·  ','未满足的条件，可重复计数  ·  ')+issue.map(([k,n])=>labels()[k]+' '+n).join('  ·  '):
+ t('Each point is one configuration. Lower and farther left means less time and space.','每个点是一种配置。越靠左，占用空间越少。越靠下，检索越快。');
+ set('explain',!valid?'':reason);
+ count();chart();table();describe();
+}
+function download(name, text, mime){
+ const url=URL.createObjectURL(new Blob([text],{type:mime})), el=document.createElement('a');
+ el.href=url;el.download=name;el.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('save').onclick=()=>download('selection.json',JSON.stringify({trial:page.trial,ids:[...checked],bounds},null,2),'application/json');
+$('csv').onclick=()=>{
+ const base=['cell','family','native','build','share','phase','queries','rounds','indexed'];
+ const head=[...base,...Object.keys(items[0].row),'meets','missed',...metrics.map(k=>'limit_'+k),...metrics.map(k=>'margin_'+k)];
+ const rows=items.map(d=>[...base.map(k=>page[k]??''),...Object.values(d.row),d.ok,d.missed.join(' '),
+   ...metrics.map(k=>bounds[k]??''),...metrics.map(k=>k in bounds?margin(d.row,k):'')]);
+ download('options.csv',[head,...rows].map(row=>row.join(',')).join('\n')+'\n','text/csv');
+};
+$('chart').onclick=e=>{const n=e.target.closest('[data-id]');if(n)inspect(n.dataset.id);};
+$('body').onclick=e=>{const n=e.target.closest('button[data-id]');if(n)inspect(n.dataset.id);};
+$('body').onchange=e=>{
+ const id=e.target.dataset.pick;
+ if(id){if(e.target.checked)checked.add(id);else checked.delete(id);count();}
+};
+$('columns').onclick=e=>{
+ const k=e.target.closest('[data-sort]')?.dataset.sort;
+ if(!k)return;
+ sign=k===sortKey?-sign:quality.includes(k)?-1:1;sortKey=k;table();
+ $('columns').querySelector('[data-sort="'+k+'"]').focus();
+};
+$('only').onchange=refresh;
+$('lang').onclick=()=>{language=language==='en'?'zh':'en';wording();refresh();};
+$('clear').onclick=()=>{for(const k of metrics)$(k).value='';refresh();};
+for(const k of ['p50','p95'])$(k).onclick=()=>{axis=k+'_us';chart();};
+if(archive){
+ page=state.menus.find(m=>m.cell==='zap_clip'&&m.family==='hnsw'&&m.build===0&&m.share===10)||page;
+ const fields=['cell','family','share','build'];
+ for(const k of fields)$(k).onchange=()=>{
+   page=batch().find(m=>fields.every(f=>String(m[f])===$(f).value));
+   active=null;wording();refresh();
+ };
+ const saved={};
+ function switchSource(phase){
+   if(phase===page.phase)return;
+   saved[page.phase]={page,fields:metrics.map(k=>$(k).value),only:$('only').checked};
+   const previous=saved[phase];
+   page=previous?.page||(phase==='retrospective'?state.examples:state.menus)[0];
+   active=null;$('only').checked=previous?.only||false;
+   metrics.forEach((k,i)=>{$(k).value=previous?.fields[i]??'';});
+   wording();refresh();
+ }
+ $('catalog').onclick=()=>switchSource('tuning');
+ $('example').onclick=()=>switchSource('retrospective');
+}
+inputs();wording();refresh();
+new ResizeObserver(chart).observe($('chart'));
+</script>
+</body>
+</html>
